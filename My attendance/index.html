@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance Register</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <div class="container">
+        <h1>EMPLOYEE ATTENDANCE REGISTER</h1>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="attendanceDate">Date</label>
+                <input type="date" id="attendanceDate">
+            </div>
+
+            <div class="form-group">
+                <label for="employeeName">Employee Name</label>
+                <select id="employeeName">
+                    <option value="">Select Employee</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="dutyShift">Duty Shift</label>
+                <select id="dutyShift">
+                    <option value="">Select Duty</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="G">G</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="otShift">OT Shift</label>
+                <select id="otShift">
+                    <option value="">No OT</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                </select>
+            </div>
+
+            <div class="form-group buttons">
+                <button id="addButton" type="button">ADD</button>
+                <button id="exportButton" type="button">EXPORT CSV</button>
+            </div>
+        </div>
+
+        <p id="message"></p>
+
+        <div class="table-container">
+            <table id="attendanceTable">
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+                <tfoot id="tableFoot"></tfoot>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>
