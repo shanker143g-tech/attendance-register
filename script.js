@@ -5,7 +5,7 @@ const employees = [
     "V.KIRAN",
     "G.THARUN",
     "P.DASARATHA",
-    "G.RAjESH",
+    "G.RAJESH",
     "V.SRAVAN",
     "B.SRINIVAS",
     "G.SHANKARAIAH"
