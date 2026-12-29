@@ -5,394 +5,530 @@ const employees = [
     "V.KIRAN",
     "G.THARUN",
     "P.DASARATHA",
-    "G.RAJESH",
+    "G.RAHESH",
     "V.SRAVAN",
     "B.SRINIVAS",
-    "G.SHANKARAIH"
+    "G.SHANKARAIAH"
 ];
 
-const STORAGE_KEY = "employeeAttendanceData";
-
-let attendance = {};
-
-try {
-    attendance = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-} catch (error) {
-    attendance = {};
-}
-
+const monthSelect = document.getElementById("monthSelect");
+const employeeSelect = document.getElementById("employeeName");
+const typeSelect = document.getElementById("attendanceType");
+const shiftSelect = document.getElementById("shift");
 const dateInput = document.getElementById("attendanceDate");
-const employeeInput = document.getElementById("employeeName");
-const dutyInput = document.getElementById("dutyShift");
-const otInput = document.getElementById("otShift");
 
-const addButton = document.getElementById("addButton");
-const exportButton = document.getElementById("exportButton");
-const message = document.getElementById("message");
+// LOAD SAVED DATA
+let attendance = JSON.parse(
+    localStorage.getItem("employeeAttendance26") || "{}"
+);
 
-const tableHead = document.getElementById("tableHead");
-const tableBody = document.getElementById("tableBody");
-const tableFoot = document.getElementById("tableFoot");
+// DEFAULT ATTENDANCE MONTH
+const today = new Date();
 
-// Today's date
-function getTodayDate() {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
+let startYear = today.getFullYear();
+let startMonth = today.getMonth();
 
-    return `${year}-${month}-${day}`;
+if (today.getDate() < 26) {
+    startMonth--;
+
+    if (startMonth < 0) {
+        startMonth = 11;
+        startYear--;
+    }
 }
 
-dateInput.value = getTodayDate();
+monthSelect.value =
+    startYear + "-" +
+    String(startMonth + 1).padStart(2, "0");
 
-// Employee dropdown
-employees.forEach(employee => {
+// EMPLOYEE DROPDOWN
+employees.forEach(name => {
+
     const option = document.createElement("option");
-    option.value = employee;
-    option.textContent = employee;
-    employeeInput.appendChild(option);
+
+    option.value = name;
+    option.textContent = name;
+
+    employeeSelect.appendChild(option);
+
 });
 
-// Selected month
-function getMonthKey() {
-    return dateInput.value.substring(0, 7);
+// DATE FORMAT
+function dateKey(date) {
+
+    return date.getFullYear() + "-" +
+        String(date.getMonth() + 1).padStart(2, "0") + "-" +
+        String(date.getDate()).padStart(2, "0");
+
 }
 
-// Get month data
-function getMonthData() {
-    return attendance[getMonthKey()] || {};
+// ATTENDANCE DATES: 26 TO NEXT MONTH 25
+function getDates() {
+
+    const [year, month] = monthSelect.value.split("-").map(Number);
+
+    const dates = [];
+
+    for (let i = 0; i < 31; i++) {
+
+        dates.push(
+            new Date(year, month - 1, 26 + i)
+        );
+
+    }
+
+    return dates;
+
 }
 
-// Save data
-function saveAttendance() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(attendance));
-}
+// LOCAL STORAGE
+function saveData() {
 
-// Create table cell
-function createCell(text, className = "") {
-    const cell = document.createElement("td");
-    cell.textContent = text;
-
-    if (className) {
-        cell.className = className;
-    }
-
-    return cell;
-}
-
-// Add attendance
-addButton.addEventListener("click", function () {
-    const selectedDate = dateInput.value;
-    const employee = employeeInput.value;
-    const duty = dutyInput.value;
-    let ot = otInput.value;
-
-    if (!selectedDate || !employee || !duty) {
-        message.style.color = "red";
-        message.textContent = "Please select Date, Employee and Duty Shift.";
-        return;
-    }
-
-    // Abdul has no OT
-    if (employee === "SHAIK ABDHUL") {
-        ot = "";
-    }
-
-    const monthKey = selectedDate.substring(0, 7);
-    const day = Number(selectedDate.substring(8, 10));
-
-    if (!attendance[monthKey]) {
-        attendance[monthKey] = {};
-    }
-
-    if (!attendance[monthKey][employee]) {
-        attendance[monthKey][employee] = {};
-    }
-
-    // Save duty and OT for this employee and date
-    attendance[monthKey][employee][day] = {
-        duty: duty,
-        ot: ot
-    };
-
-    saveAttendance();
-
-    renderTable();
-
-    message.style.color = "green";
-    message.textContent = "Attendance saved successfully.";
-
-    employeeInput.value = "";
-    dutyInput.value = "";
-    otInput.value = "";
-});
-
-// Render attendance table
-function renderTable() {
-    tableHead.innerHTML = "";
-    tableBody.innerHTML = "";
-    tableFoot.innerHTML = "";
-
-    const monthKey = getMonthKey();
-
-    if (!monthKey) {
-        return;
-    }
-
-    const [year, month] = monthKey.split("-").map(Number);
-    const daysInMonth = new Date(year, month, 0).getDate();
-
-    const monthData = getMonthData();
-
-    // Table heading
-    const headingRow = document.createElement("tr");
-
-    const employeeHeading = createCell("EMPLOYEE");
-    employeeHeading.rowSpan = 1;
-    employeeHeading.className = "heading-cell";
-    headingRow.appendChild(employeeHeading);
-
-    headingRow.appendChild(createCell("TYPE"));
-
-    for (let day = 1; day <= 31; day++) {
-        headingRow.appendChild(createCell(String(day)));
-    }
-
-    headingRow.appendChild(createCell("TOTAL"));
-    headingRow.appendChild(createCell("TOTAL DAYS"));
-
-    tableHead.appendChild(headingRow);
-
-    // Daily combined totals
-    const dailyTotals = Array(32).fill(0);
-
-    employees.forEach(employee => {
-        const employeeData = monthData[employee] || {};
-
-        let dutyTotal = 0;
-        let otTotal = 0;
-
-        for (let day = 1; day <= daysInMonth; day++) {
-            const record = employeeData[day];
-
-            if (record) {
-                if (record.duty) {
-                    dutyTotal++;
-                    dailyTotals[day]++;
-                }
-
-                if (record.ot && employee !== "SHAIK ABDHUL") {
-                    otTotal++;
-                    dailyTotals[day]++;
-                }
-            }
-        }
-
-        const hasOTRow = employee !== "SHAIK ABDHUL";
-        const totalDays = dutyTotal + otTotal;
-
-        // DUTY row
-        const dutyRow = document.createElement("tr");
-
-        const nameCell = createCell(employee, "employee-name");
-        nameCell.rowSpan = hasOTRow ? 2 : 1;
-        dutyRow.appendChild(nameCell);
-
-        dutyRow.appendChild(createCell("DUTY", "duty-label"));
-
-        for (let day = 1; day <= 31; day++) {
-            const record = employeeData[day];
-            const value = day <= daysInMonth && record
-                ? record.duty || ""
-                : "";
-
-            dutyRow.appendChild(createCell(value));
-        }
-
-        dutyRow.appendChild(createCell(dutyTotal));
-
-        const totalDaysCell = createCell(totalDays);
-        totalDaysCell.rowSpan = hasOTRow ? 2 : 1;
-        dutyRow.appendChild(totalDaysCell);
-
-        tableBody.appendChild(dutyRow);
-
-        // OT row (not for Abdul)
-        if (hasOTRow) {
-            const otRow = document.createElement("tr");
-
-            otRow.appendChild(createCell("OT", "ot-label"));
-
-            for (let day = 1; day <= 31; day++) {
-                const record = employeeData[day];
-                const value = day <= daysInMonth && record
-                    ? record.ot || ""
-                    : "";
-
-                otRow.appendChild(createCell(value));
-            }
-
-            otRow.appendChild(createCell(otTotal));
-
-            tableBody.appendChild(otRow);
-        }
-    });
-
-    // Only one summary row: DUTY + OT
-    const totalRow = document.createElement("tr");
-
-    const labelCell = createCell(
-        "DAILY TOTAL (DUTY + OT)",
-        "daily-total-label"
+    localStorage.setItem(
+        "employeeAttendance26",
+        JSON.stringify(attendance)
     );
 
-    labelCell.colSpan = 2;
-    totalRow.appendChild(labelCell);
-
-    for (let day = 1; day <= 31; day++) {
-        const value = day <= daysInMonth ? dailyTotals[day] : "";
-        totalRow.appendChild(createCell(value));
-    }
-
-    totalRow.appendChild(createCell(""));
-    totalRow.appendChild(createCell(""));
-
-    tableFoot.appendChild(totalRow);
 }
 
-// Change month
-dateInput.addEventListener("change", function () {
-    renderTable();
-    message.textContent = "";
-});
+// SHIFT DROPDOWN
+function updateShiftOptions() {
 
-// CSV export
-exportButton.addEventListener("click", function () {
-    const monthKey = getMonthKey();
+    const name = employeeSelect.value;
+    const type = typeSelect.value;
 
-    if (!monthKey) {
-        message.style.color = "red";
-        message.textContent = "Please select a date first.";
+    const otOption = typeSelect.querySelector(
+        'option[value="OT"]'
+    );
+
+    otOption.disabled = name === "SHAIK ABDHUL";
+
+    if (name === "SHAIK ABDHUL" && type === "OT") {
+        typeSelect.value = "DUTY";
+    }
+
+    shiftSelect.innerHTML = `
+        <option value="">Select Shift</option>
+    `;
+
+    let shifts = [];
+
+    if (typeSelect.value === "DUTY") {
+        shifts = ["A", "B", "C", "G", "L"];
+    }
+
+    if (typeSelect.value === "OT") {
+        shifts = ["B", "C"];
+    }
+
+    shifts.forEach(shift => {
+
+        const option = document.createElement("option");
+
+        option.value = shift;
+        option.textContent =
+            shift === "L" ? "LEAVE" : shift;
+
+        shiftSelect.appendChild(option);
+
+    });
+
+}
+
+// DROPDOWN EVENTS
+employeeSelect.addEventListener(
+    "change",
+    updateShiftOptions
+);
+
+typeSelect.addEventListener(
+    "change",
+    updateShiftOptions
+);
+
+// ADD ATTENDANCE
+function saveAttendance() {
+
+    const name = employeeSelect.value;
+    const type = typeSelect.value;
+    const shift = shiftSelect.value;
+    const date = dateInput.value;
+
+    if (!name) {
+        alert("Please select Employee Name");
         return;
     }
 
-    const [year, month] = monthKey.split("-").map(Number);
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const monthData = getMonthData();
-
-    const rows = [];
-
-    const heading = ["EMPLOYEE", "TYPE"];
-
-    for (let day = 1; day <= 31; day++) {
-        heading.push(day <= daysInMonth ? day : "");
+    if (!shift) {
+        alert("Please select Shift");
+        return;
     }
 
-    heading.push("TOTAL", "TOTAL DAYS");
-    rows.push(heading);
+    if (!date) {
+        alert("Please select Date");
+        return;
+    }
 
-    const dailyTotals = Array(32).fill(0);
+    const validDate = getDates().some(
+        d => dateKey(d) === date
+    );
 
-    employees.forEach(employee => {
-        const employeeData = monthData[employee] || {};
+    if (!validDate) {
+        alert("Select date between 26th and 25th");
+        return;
+    }
 
-        let dutyTotal = 0;
-        let otTotal = 0;
+    if (name === "SHAIK ABDHUL" && type === "OT") {
+        alert("SHAIK ABDHUL has no OT");
+        return;
+    }
 
-        for (let day = 1; day <= daysInMonth; day++) {
-            const record = employeeData[day];
+    const month = monthSelect.value;
 
-            if (record) {
-                if (record.duty) {
-                    dutyTotal++;
-                    dailyTotals[day]++;
-                }
+    if (!attendance[month]) {
+        attendance[month] = {};
+    }
 
-                if (record.ot && employee !== "SHAIK ABDHUL") {
-                    otTotal++;
-                    dailyTotals[day]++;
-                }
-            }
+    if (!attendance[month][name]) {
+        attendance[month][name] = {};
+    }
+
+    if (!attendance[month][name][date]) {
+        attendance[month][name][date] = {};
+    }
+
+    attendance[month][name][date][type] = shift;
+
+    // SAVE DATA
+    saveData();
+
+    // UPDATE TABLE
+    renderTable();
+
+    // CLEAR EMPLOYEE AND SHIFT
+    employeeSelect.value = "";
+    shiftSelect.value = "";
+
+    // REFRESH SHIFT OPTIONS
+    updateShiftOptions();
+
+    alert("Attendance Added Successfully!");
+
+}
+
+// GET ATTENDANCE VALUE
+function getValue(name, date, type) {
+
+    return attendance[monthSelect.value]
+        ?. [name]
+        ?. [date]
+        ?. [type] || "";
+
+}
+
+// DUTY OR OT TOTAL
+function countValues(name, type, dates) {
+
+    let total = 0;
+
+    dates.forEach(d => {
+
+        const value = getValue(
+            name,
+            dateKey(d),
+            type
+        );
+
+        if (value !== "" && value !== "L") {
+            total++;
         }
 
-        const totalDays = dutyTotal + otTotal;
-
-        const dutyRow = [
-            employee,
-            "DUTY"
-        ];
-
-        for (let day = 1; day <= 31; day++) {
-            const record = employeeData[day];
-            dutyRow.push(
-                day <= daysInMonth && record ? record.duty || "" : ""
-            );
-        }
-
-        dutyRow.push(dutyTotal, totalDays);
-        rows.push(dutyRow);
-
-        if (employee !== "SHAIK ABDHUL") {
-            const otRow = [
-                employee,
-                "OT"
-            ];
-
-            for (let day = 1; day <= 31; day++) {
-                const record = employeeData[day];
-                otRow.push(
-                    day <= daysInMonth && record ? record.ot || "" : ""
-                );
-            }
-
-            otRow.push(otTotal, totalDays);
-            rows.push(otRow);
-        }
     });
 
-    // One combined daily total row
-    const totalRow = [
-        "DAILY TOTAL (DUTY + OT)",
-        ""
-    ];
+    return total;
 
-    for (let day = 1; day <= 31; day++) {
-        totalRow.push(day <= daysInMonth ? dailyTotals[day] : "");
-    }
+}
 
-    totalRow.push("", "");
-    rows.push(totalRow);
+// EMPLOYEE TOTAL DAYS
+function getTotalDays(name, dates) {
 
-    // CSV formatting
-    const csvContent = rows
-        .map(row =>
-            row.map(value =>
-                `"${String(value).replace(/"/g, '""')}"`
-            ).join(",")
-        )
-        .join("\r\n");
+    let total = 0;
+
+    dates.forEach(d => {
+
+        const date = dateKey(d);
+
+        const duty = getValue(name, date, "DUTY");
+        const ot = getValue(name, date, "OT");
+
+        if (
+            (duty !== "" && duty !== "L") ||
+            (ot !== "" && ot !== "L")
+        ) {
+            total++;
+        }
+
+    });
+
+    return total;
+
+}
+
+// DAILY TOTAL
+function getDailyTotal(date) {
+
+    let total = 0;
+
+    employees.forEach(name => {
+
+        ["DUTY", "OT"].forEach(type => {
+
+            const value = getValue(name, date, type);
+
+            if (value !== "" && value !== "L") {
+                total++;
+            }
+
+        });
+
+    });
+
+    return total;
+
+}
+
+// DISPLAY TABLE
+function renderTable() {
+
+    const dates = getDates();
+
+    document.getElementById("period").textContent =
+        "ATTENDANCE PERIOD: " +
+        dateKey(dates[0]) + " TO " +
+        dateKey(dates[30]);
+
+    // TABLE HEADING
+    let head = `
+        <tr>
+            <th class="employee">EMPLOYEE NAME</th>
+            <th>TYPE</th>
+    `;
+
+    dates.forEach(d => {
+
+        head += `<th>${d.getDate()}</th>`;
+
+    });
+
+    head += `
+        <th>TOTAL</th>
+        <th>TOTAL DAYS</th>
+        </tr>
+    `;
+
+    document.getElementById("tableHead").innerHTML = head;
+
+    // TABLE BODY
+    let body = "";
+
+    employees.forEach(name => {
+
+        ["DUTY", "OT"].forEach(type => {
+
+            body += `<tr class="${type.toLowerCase()}-row">`;
+
+            if (type === "DUTY") {
+
+                body += `
+                    <td class="employee" rowspan="2">
+                        ${name}
+                    </td>
+                `;
+
+            }
+
+            body += `<td>${type}</td>`;
+
+            dates.forEach(d => {
+
+                const value = getValue(
+                    name,
+                    dateKey(d),
+                    type
+                );
+
+                body += `<td>${value}</td>`;
+
+            });
+
+            const total = countValues(name, type, dates);
+
+            body += `
+                <td class="total-cell">${total}</td>
+            `;
+
+            if (type === "DUTY") {
+
+                const totalDays = getTotalDays(name, dates);
+
+                body += `
+                    <td class="total-cell" rowspan="2">
+                        ${totalDays}
+                    </td>
+                `;
+
+            }
+
+            body += "</tr>";
+
+        });
+
+    });
+
+    document.getElementById("tableBody").innerHTML = body;
+
+    // LAST ROW
+    let foot = `
+        <tr>
+            <td colspan="2" class="daily-total">
+                DAILY TOTAL (DUTY + OT)
+            </td>
+    `;
+
+    let grandTotal = 0;
+
+    // EACH DATE TOTAL
+    dates.forEach(d => {
+
+        const dailyTotal = getDailyTotal(dateKey(d));
+
+        grandTotal += dailyTotal;
+
+        foot += `
+            <td class="daily-total">${dailyTotal}</td>
+        `;
+
+    });
+
+    // GRAND TOTAL
+    foot += `
+        <td class="grand-total">${grandTotal}</td>
+    `;
+
+    // GRAND TOTAL DAYS
+    let grandTotalDays = 0;
+
+    employees.forEach(name => {
+
+        grandTotalDays += getTotalDays(name, dates);
+
+    });
+
+    foot += `
+        <td class="grand-total">${grandTotalDays}</td>
+    `;
+
+    foot += "</tr>";
+
+    document.getElementById("tableFoot").innerHTML = foot;
+
+}
+
+// EXPORT CSV
+function exportCSV() {
+
+    const dates = getDates();
+
+    let csv = [];
+
+    let heading = ["EMPLOYEE NAME", "TYPE"];
+
+    dates.forEach(d => {
+        heading.push(d.getDate());
+    });
+
+    heading.push("TOTAL");
+    heading.push("TOTAL DAYS");
+
+    csv.push(heading.join(","));
+
+    employees.forEach(name => {
+
+        ["DUTY", "OT"].forEach(type => {
+
+            let row = [name, type];
+
+            dates.forEach(d => {
+
+                row.push(
+                    getValue(name, dateKey(d), type)
+                );
+
+            });
+
+            row.push(countValues(name, type, dates));
+
+            row.push(
+                type === "DUTY"
+                    ? getTotalDays(name, dates)
+                    : ""
+            );
+
+            csv.push(row.join(","));
+
+        });
+
+    });
+
+    // DAILY TOTAL ROW IN CSV
+    let dailyRow = ["DAILY TOTAL", "DUTY + OT"];
+
+    dates.forEach(d => {
+        dailyRow.push(getDailyTotal(dateKey(d)));
+    });
+
+    let grandTotal = dates.reduce(
+        (sum, d) => sum + getDailyTotal(dateKey(d)),
+        0
+    );
+
+    let grandTotalDays = employees.reduce(
+        (sum, name) => sum + getTotalDays(name, dates),
+        0
+    );
+
+    dailyRow.push(grandTotal);
+    dailyRow.push(grandTotalDays);
+
+    csv.push(dailyRow.join(","));
 
     const blob = new Blob(
-        ["\uFEFF" + csvContent],
+        ["\uFEFF" + csv.join("\n")],
         { type: "text/csv;charset=utf-8;" }
     );
 
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
 
-    link.href = url;
-    link.download = `Attendance_${monthKey}.csv`;
+    const a = document.createElement("a");
 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    a.href = url;
+    a.download = "Attendance_Register.csv";
 
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    a.click();
 
-    message.style.color = "green";
-    message.textContent = "CSV exported successfully.";
-});
+    URL.revokeObjectURL(url);
 
-// Initial table display
+}
+
+// MONTH CHANGE
+monthSelect.addEventListener(
+    "change",
+    renderTable
+);
+
+// INITIAL SETTINGS
+dateInput.value = dateKey(today);
+
+updateShiftOptions();
+
 renderTable();
