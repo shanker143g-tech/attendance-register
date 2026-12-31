@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h2>Employee Attendance Register</h2>
+
+<form id="attendanceForm">
+
+    <label>Date:</label>
+    <input type="date" id="date">
+
+    <br><br>
+
+    <label>Employee Name:</label>
+    <select id="employeeName">
+        <option value="">Select Employee</option>
+        <option>SHAIK ABDHUL</option>
+        <option>V.SRINIVAS</option>
+        <option>V.KIRAN</option>
+        <option>G.THARUN</option>
+        <option>P.DASARATHA</option>
+        <option>G.RAJESH</option>
+        <option>V.SRAVAN</option>
+        <option>B.SRINIVAS</option>
+        <option>G.SHANKARAIAH</option>
+    </select>
+
+    <br><br>
+
+    <label>Duty Type:</label>
+
+    <label>
+        <input type="checkbox" name="dutyType"
+               value="Duty" id="duty"> Duty
+    </label>
+
+    <label>
+        <input type="checkbox" name="dutyType"
+               value="OT" id="ot"> OT
+    </label>
+
+    <br><br>
+
+    <label>Duties / Shifts:</label>
+
+    <label><input type="checkbox" name="duties" value="L"> L</label>
+    <label><input type="checkbox" name="duties" value="W/O"> W/O</label>
+    <label><input type="checkbox" name="duties" value="A"> A</label>
+    <label><input type="checkbox" name="duties" value="B"> B</label>
+    <label><input type="checkbox" name="duties" value="C"> C</label>
+    <label><input type="checkbox" name="duties" value="G"> G</label>
+
+    <br><br>
+
+    <button type="button" id="addButton">ADD</button>
+    <button type="button" id="exportButton">EXPORT CSV</button>
+    <button type="button" id="printButton">PRINT</button>
+
+</form>
+
+<br>
+
+<h3>Attendance Table</h3>
+
+<div class="table-container">
+    <table id="attendanceTable"></table>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
