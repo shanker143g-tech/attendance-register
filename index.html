@@ -1,77 +1,51 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Attendance Register</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance Register</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h2>Employee Attendance Register</h2>
+    <h1>EMPLOYEE ATTENDANCE REGISTER</h1>
 
-<form id="attendanceForm">
+    <section class="entry-form">
+        <label>Date</label>
+        <input type="date" id="attendanceDate">
 
-    <label>Date:</label>
-    <input type="date" id="date">
+        <label>Employee Name</label>
+        <select id="employeeName">
+            <option value="">Select Employee</option>
+        </select>
 
-    <br><br>
+        <label>Duty Shift</label>
+        <select id="dutyShift">
+            <option value="">Select Duty</option>
+        </select>
 
-    <label>Employee Name:</label>
-    <select id="employeeName">
-        <option value="">Select Employee</option>
-        <option>SHAIK ABDHUL</option>
-        <option>V.SRINIVAS</option>
-        <option>V.KIRAN</option>
-        <option>G.THARUN</option>
-        <option>P.DASARATHA</option>
-        <option>G.RAJESH</option>
-        <option>V.SRAVAN</option>
-        <option>B.SRINIVAS</option>
-        <option>G.SHANKARAIAH</option>
-    </select>
+        <label>OT Shift</label>
+        <select id="otShift">
+            <option value="">Select OT</option>
+        </select>
 
-    <br><br>
+        <button id="addBtn">ADD</button>
+        <button id="printBtn">PRINT</button>
+        <button id="exportBtn">EXPORT CSV</button>
+    </section>
 
-    <label>Duty Type:</label>
+    <p id="message"></p>
 
-    <label>
-        <input type="checkbox" name="dutyType"
-               value="Duty" id="duty"> Duty
-    </label>
+    <h2 id="monthTitle"></h2>
 
-    <label>
-        <input type="checkbox" name="dutyType"
-               value="OT" id="ot"> OT
-    </label>
+    <div class="table-container">
+        <table id="attendanceTable">
+            <thead></thead>
+            <tbody></tbody>
+        </table>
+    </div>
 
-    <br><br>
-
-    <label>Duties / Shifts:</label>
-
-    <label><input type="checkbox" name="duties" value="L"> L</label>
-    <label><input type="checkbox" name="duties" value="W/O"> W/O</label>
-    <label><input type="checkbox" name="duties" value="A"> A</label>
-    <label><input type="checkbox" name="duties" value="B"> B</label>
-    <label><input type="checkbox" name="duties" value="C"> C</label>
-    <label><input type="checkbox" name="duties" value="G"> G</label>
-
-    <br><br>
-
-    <button type="button" id="addButton">ADD</button>
-    <button type="button" id="exportButton">EXPORT CSV</button>
-    <button type="button" id="printButton">PRINT</button>
-
-</form>
-
-<br>
-
-<h3>Attendance Table</h3>
-
-<div class="table-container">
-    <table id="attendanceTable"></table>
-</div>
-
-<script src="script.js"></script>
-
+    <script src="script.js"></script>
 </body>
 </html>
